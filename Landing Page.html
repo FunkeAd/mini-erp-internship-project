@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self Service Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: #fff;
+            width: 350px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: gray;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        .remember label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2a5298;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e3c72;
+        }
+
+        .links {
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .links a {
+            display: block;
+            color: #2a5298;
+            text-decoration: none;
+            margin: 5px 0;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 11px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>dController ERP</h2>
+    <p class="subtitle">Self Service Login</p>
+
+    <form onsubmit="return loginUser()">
+        <input type="text" id="username" placeholder="Staff Email / ID / Phone" required>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <div class="remember">
+            <label>
+                <input type="checkbox"> Remember me
+            </label>
+        </div>
+
+        <button type="submit">Log in</button>
+    </form>
+
+    <div class="links">
+        <a href="#">Forgot your password?</a>
+        <a href="#">Register as a new user</a>
+        <a href="#">Resend email confirmation</a>
+    </div>
+
+    <div class="footer">
+        Powered by ITF dController
+    </div>
+</div>
+
+<script>
+    function loginUser() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        if (username === "" || password === "") {
+            alert("Please fill all fields");
+            return false;
+        }
+
+        // Replace this with real backend API
+        alert("Login successful (demo)");
+        return false;
+    }
+</script>
+
+</body>
+</html>
