@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" role="img" aria-label="ITF Logo">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#003893" />
+      <stop offset="100%" stop-color="#00a4ef" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="80" rx="20" fill="#ffffff" stroke="#003893" stroke-width="4" />
+  <circle cx="50" cy="40" r="26" fill="url(#grad)" />
+  <text x="50" y="49" text-anchor="middle" font-family="Segoe UI, Tahoma, Geneva, Verdana, sans-serif" font-size="30" fill="#ffffff" font-weight="700">ITF</text>
+  <text x="138" y="42" font-family="Segoe UI, Tahoma, Geneva, Verdana, sans-serif" font-size="24" fill="#003893" font-weight="700">ERP Dashboard</text>
+</svg>

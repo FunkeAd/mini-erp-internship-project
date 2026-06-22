@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff List - ERP System</title>
+  <link rel="stylesheet" href="css/staffList.css" />
+</head>
+<body>
+  <header>
+    <h1>Staff List Management</h1>
+    <p>Manage all staff members and upload bulk data</p>
+  </header>
+
+  <nav>
+    <a href="landingPage.html">Home</a>
+    <a href="DepartmentPage">Department</a>
+    <a href="LeaveRequestpage">Leave Request</a>
+    <a href="ProcurementRequestpage">Procurement</a>
+  </nav>
+
+  <main>
+    <div id="successAlert" class="alert alert-success"></div>
+    <div id="errorAlert" class="alert alert-error"></div>
+    <div id="warningAlert" class="alert alert-warning"></div>
+    <div id="infoAlert" class="alert alert-info"></div>
+
+    <div class="controls">
+      <h2 style="margin-top: 0; color: #0f4c81;">Staff Management</h2>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <label for="searchInput">Search by Name or Staff Number</label>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="e.g., John or 01234"
+          />
+        </div>
+        <div class="control-group">
+          <label for="departmentFilter">Filter by Department</label>
+          <select id="departmentFilter">
+            <option value="">All Departments</option>
+            <option value="IT">IT</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Operations">Operations</option>
+            <option value="Sales">Sales</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="openAddStaffModal()">
+          + Add Staff
+        </button>
+        <button class="btn-secondary" onclick="document.getElementById('csvUpload').click()">
+          ?? Upload CSV
+        </button>
+        <input
+          type="file"
+          id="csvUpload"
+          accept=".csv"
+          style="display: none"
+          onchange="handleCsvUpload(event)"
+        />
+        <button class="btn-secondary" onclick="downloadTemplate()">
+          ?? Download Template
+        </button>
+        <button class="btn-danger" onclick="clearAllData()">
+          ??? Clear All
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Staff</div>
+          <div class="stat-value" id="totalStaff">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Duplicates Found</div>
+          <div class="stat-value" id="duplicateCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Departments</div>
+          <div class="stat-value" id="departmentCount">0</div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Staff Number</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Position</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="staffTable">
+        <tr>
+          <td colspan="7" style="text-align: center; color: #6b7280;">
+            No staff records found. Click "Add Staff" or upload a CSV file.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <div id="uploadModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeUploadModal()">&times;</span>
+      <div class="modal-header">Upload Results</div>
+      <div id="uploadResults"></div>
+      <button class="btn-primary" onclick="closeUploadModal()" style="width: 100%; margin-top: 20px;">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <div id="addStaffModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeAddStaffModal()">&times;</span>
+      <div class="modal-header">Add New Staff</div>
+      <form id="addStaffForm" onsubmit="handleAddStaff(event)">
+        <div class="form-group">
+          <label for="staffNum">Staff Number</label>
+          <input
+            type="text"
+            id="staffNum"
+            placeholder="e.g., 01234"
+            maxlength="5"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="staffName">Name</label>
+          <input type="text" id="staffName" placeholder="Full Name" required />
+        </div>
+        <div class="form-group">
+          <label for="staffEmail">Email</label>
+          <input
+            type="email"
+            id="staffEmail"
+            placeholder="email@example.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="staffDept">Department</label>
+          <select id="staffDept" required>
+            <option value="">Select Department</option>
+            <option value="IT">IT</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Operations">Operations</option>
+            <option value="Sales">Sales</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="staffPos">Position</label>
+          <input
+            type="text"
+            id="staffPos"
+            placeholder="e.g., Manager"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-success" style="width: 100%;">
+          Add Staff
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>ERP System - Staff Management � 2024</p>
+  </footer>
+
+  <script>
+    // Initialize staff database from localStorage or use default data
+    let staffDatabase = JSON.parse(localStorage.getItem("staffDatabase")) || [
+      {
+        staffNumber: "01234",
+        name: "John Smith",
+        email: "john.smith@example.com",
+        department: "IT",
+        position: "System Administrator",
+        status: "Active",
+      },
+      {
+        staffNumber: "02345",
+        name: "Jane Doe",
+        email: "jane.doe@example.com",
+        department: "HR",
+        position: "HR Manager",
+        status: "Active",
+      },
+      {
+        staffNumber: "03456",
+        name: "Samir Khan",
+        email: "samir.khan@example.com",
+        department: "Finance",
+        position: "Finance Officer",
+        status: "Active",
+      },
+      {
+        staffNumber: "04567",
+        name: "Nina Patel",
+        email: "nina.patel@example.com",
+        department: "Operations",
+        position: "Operations Coordinator",
+        status: "Active",
+      },
+    ];
+
+    let currentFilter = "";
+    let currentSearch = "";
+
+    // Save to localStorage
+    function saveStaffDatabase() {
+      localStorage.setItem("staffDatabase", JSON.stringify(staffDatabase));
+    }
+
+    // Render staff table
+    function renderStaffTable(data = null) {
+      const tableBody = document.getElementById("staffTable");
+      const staffToDisplay = data || staffDatabase;
+
+      if (staffToDisplay.length === 0) {
+        tableBody.innerHTML =
+          '<tr><td colspan="7" style="text-align: center; color: #6b7280;">No staff records found.</td></tr>';
+      } else {
+        tableBody.innerHTML = staffToDisplay
+          .map(
+            (staff) => `
+          <tr>
+            <td>${staff.staffNumber}</td>
+            <td>${staff.name}</td>
+            <td>${staff.email}</td>
+            <td>${staff.department}</td>
+            <td>${staff.position}</td>
+            <td>
+              <span style="background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 4px; font-size: 12px;">
+                ${staff.status}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-secondary" onclick="editStaff('${staff.staffNumber}')">Edit</button>
+                <button class="btn-danger" onclick="deleteStaff('${staff.staffNumber}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      updateStats();
+    }
+
+    // Update statistics
+    function updateStats() {
+      const totalStaff = staffDatabase.length;
+      const duplicates = findDuplicates();
+      const departments = new Set(staffDatabase.map((s) => s.department)).size;
+
+      document.getElementById("totalStaff").textContent = totalStaff;
+      document.getElementById("duplicateCount").textContent = duplicates.length;
+      document.getElementById("departmentCount").textContent = departments;
+    }
+
+    // Find duplicate staff numbers
+    function findDuplicates() {
+      const seen = {};
+      const duplicates = [];
+      staffDatabase.forEach((staff) => {
+        if (seen[staff.staffNumber]) {
+          duplicates.push(staff.staffNumber);
+        } else {
+          seen[staff.staffNumber] = true;
+        }
+      });
+      return [...new Set(duplicates)];
+    }
+
+    // Search and filter
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      currentSearch = e.target.value.toLowerCase();
+      applyFilters();
+    });
+
+    document
+      .getElementById("departmentFilter")
+      .addEventListener("change", (e) => {
+        currentFilter = e.target.value;
+        applyFilters();
+      });
+
+    function applyFilters() {
+      let filtered = staffDatabase;
+
+      if (currentFilter) {
+        filtered = filtered.filter((s) => s.department === currentFilter);
+      }
+
+      if (currentSearch) {
+        filtered = filtered.filter(
+          (s) =>
+            s.name.toLowerCase().includes(currentSearch) ||
+            s.staffNumber.includes(currentSearch)
+        );
+      }
+
+      renderStaffTable(filtered);
+    }
+
+    // Add staff modal
+    function openAddStaffModal() {
+      document.getElementById("addStaffModal").classList.add("show");
+    }
+
+    function closeAddStaffModal() {
+      document.getElementById("addStaffModal").classList.remove("show");
+      document.getElementById("addStaffForm").reset();
+    }
+
+    function handleAddStaff(event) {
+      event.preventDefault();
+
+      const staffNum = document.getElementById("staffNum").value.trim();
+      const staffName = document.getElementById("staffName").value.trim();
+      const staffEmail = document.getElementById("staffEmail").value.trim();
+      const staffDept = document.getElementById("staffDept").value;
+      const staffPos = document.getElementById("staffPos").value.trim();
+
+      // Validate staff number format
+      if (!/^0\d{4}$/.test(staffNum)) {
+        showAlert(
+          "errorAlert",
+          "Staff number must be 5 digits starting with 0."
+        );
+        return;
+      }
+
+      // Check for duplicate staff number
+      if (staffDatabase.some((s) => s.staffNumber === staffNum)) {
+        showAlert("errorAlert", "Staff number already exists!");
+        return;
+      }
+
+      // Check for duplicate email
+      if (staffDatabase.some((s) => s.email === staffEmail)) {
+        showAlert("errorAlert", "Email already exists!");
+        return;
+      }
+
+      staffDatabase.push({
+        staffNumber: staffNum,
+        name: staffName,
+        email: staffEmail,
+        department: staffDept,
+        position: staffPos,
+        status: "Active",
+      });
+
+      saveStaffDatabase();
+      renderStaffTable();
+      closeAddStaffModal();
+      showAlert("successAlert", `? Staff ${staffName} added successfully!`);
+    }
+
+    // Handle CSV upload
+    function handleCsvUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const csv = e.target.result;
+        const lines = csv.trim().split("\n");
+        const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+
+        const results = {
+          success: 0,
+          duplicates: [],
+          errors: [],
+        };
+
+        for (let i = 1; i < lines.length; i++) {
+          const values = lines[i].split(",").map((v) => v.trim());
+          if (values.length < 5 || !values[0]) continue;
+
+          const staffNum = values[0];
+          const name = values[1];
+          const email = values[2];
+          const dept = values[3];
+          const pos = values[4];
+
+          // Validate staff number
+          if (!/^0\d{4}$/.test(staffNum)) {
+            results.errors.push(
+              `Row ${i + 1}: Invalid staff number format (${staffNum})`
+            );
+            continue;
+          }
+
+          // Check for duplicates
+          if (staffDatabase.some((s) => s.staffNumber === staffNum)) {
+            results.duplicates.push(
+              `${staffNum} (${name}) - already exists`
+            );
+            continue;
+          }
+
+          if (staffDatabase.some((s) => s.email === email)) {
+            results.errors.push(`Row ${i + 1}: Email ${email} already exists`);
+            continue;
+          }
+
+          staffDatabase.push({
+            staffNumber: staffNum,
+            name,
+            email,
+            department: dept,
+            position: pos,
+            status: "Active",
+          });
+
+          results.success++;
+        }
+
+        saveStaffDatabase();
+        renderStaffTable();
+        showUploadResults(results);
+        event.target.value = "";
+      };
+
+      reader.readAsText(file);
+    }
+
+    // Show upload results modal
+    function showUploadResults(results) {
+      const modal = document.getElementById("uploadModal");
+      const resultsDiv = document.getElementById("uploadResults");
+
+      let html = `
+        <div class="alert alert-success" style="display: block; margin-bottom: 16px;">
+          ? Successfully imported: <strong>${results.success}</strong> staff members
+        </div>
+      `;
+
+      if (results.duplicates.length > 0) {
+        html += `
+          <div class="alert alert-warning" style="display: block; margin-bottom: 16px;">
+            ? Duplicates found (${results.duplicates.length}):
+            <div class="duplicate-list">
+              ${results.duplicates.map((d) => `<div class="duplicate-item">� ${d}</div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (results.errors.length > 0) {
+        html += `
+          <div class="alert alert-error" style="display: block;">
+            ? Errors (${results.errors.length}):
+            <div class="duplicate-list" style="background: #fee2e2; border-color: #fca5a5; color: #7f1d1d;">
+              ${results.errors.map((e) => `<div class="duplicate-item">� ${e}</div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      resultsDiv.innerHTML = html;
+      modal.classList.add("show");
+    }
+
+    function closeUploadModal() {
+      document.getElementById("uploadModal").classList.remove("show");
+    }
+
+    // Download CSV template
+    function downloadTemplate() {
+      const template =
+        "Staff Number,Name,Email,Department,Position\n01234,John Smith,john@example.com,IT,Manager\n02345,Jane Doe,jane@example.com,HR,Specialist";
+      const blob = new Blob([template], { type: "text/csv" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "staff_template.csv";
+      a.click();
+      window.URL.revokeObjectURL(url);
+    }
+
+    // Delete staff
+    function deleteStaff(staffNumber) {
+      if (
+        confirm(
+          `Are you sure you want to delete staff number ${staffNumber}?`
+        )
+      ) {
+        staffDatabase = staffDatabase.filter(
+          (s) => s.staffNumber !== staffNumber
+        );
+        saveStaffDatabase();
+        renderStaffTable();
+        showAlert("successAlert", "Staff member deleted successfully!");
+      }
+    }
+
+    // Edit staff (simplified)
+    function editStaff(staffNumber) {
+      showAlert(
+        "infoAlert",
+        "Edit feature coming soon. You can delete and re-add for now."
+      );
+    }
+
+    // Clear all data
+    function clearAllData() {
+      if (confirm("Are you sure? This will delete all staff records!")) {
+        staffDatabase = [];
+        saveStaffDatabase();
+        renderStaffTable();
+        showAlert("successAlert", "All staff records cleared!");
+      }
+    }
+
+    // Show alerts
+    function showAlert(alertId, message) {
+      const alert = document.getElementById(alertId);
+      alert.textContent = message;
+      alert.classList.add("show");
+      setTimeout(() => {
+        alert.classList.remove("show");
+      }, 5000);
+    }
+
+    // Initialize on page load
+    renderStaffTable();
+  </script>
+</body>
+</html>

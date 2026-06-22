@@ -1,0 +1,153 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #f4f7fb;
+  color: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #e8f0ff 0%, #f8fbff 100%);
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1120px;
+  margin: 24px auto 16px;
+  padding: 0 20px;
+}
+
+.page-logo {
+  width: 88px;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 56, 147, 0.18);
+}
+
+header {
+  background: #003893;
+  color: #fff;
+  padding: 24px 20px;
+}
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+
+header p {
+  margin: 0;
+  opacity: 0.85;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #173f6f;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.2s ease;
+}
+
+nav a:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+main {
+  max-width: 1120px;
+  margin: 24px auto 40px;
+  padding: 0 20px;
+}
+
+.card-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 18px 45px rgba(15, 76, 129, 0.08);
+}
+
+.section h2 {
+  margin-top: 0;
+  color: #0f4c81;
+}
+
+.section p,
+.section li {
+  line-height: 1.75;
+}
+
+.section ul {
+  padding-left: 20px;
+  margin: 12px 0 0;
+}
+
+.team-card {
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #eef4ff 0%, #ffffff 100%);
+  border: 1px solid #dbe4f6;
+  box-shadow: 0 8px 24px rgba(15, 76, 129, 0.08);
+}
+
+.team-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.team-card p {
+  margin: 6px 0;
+  color: #334155;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 16px;
+  background: #0f4c81;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+footer {
+  text-align: center;
+  color: #475569;
+  padding: 18px 20px 30px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  header {
+    padding: 24px 16px;
+  }
+
+  .section {
+    padding: 20px;
+  }
+}

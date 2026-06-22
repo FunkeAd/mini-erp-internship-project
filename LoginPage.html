@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - ERP System</title>
+  <link rel="stylesheet" href="css/loginPage.css" />
+</head>
+<body>
+  <header class="page-header">
+      <img src="itf-logo.jpeg" alt="ITF Logo" class="page-logo" />
+    <div>
+      <h1>ITF ERP Login</h1>
+      <p>Access department and staff systems</p>
+    </div>
+  </header>
+    <div class="login-header">
+      <h1>ERP Login</h1>
+      <p>Department Management System</p>
+    </div>
+
+    <div class="demo-info">
+      <strong>Demo Credentials:</strong>
+      Staff #: 01234 | Password: Pass123
+    </div>
+
+    <div class="success-message" id="successMessage">
+      ? Login successful! Redirecting to department page...
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="staffNumber">Staff Number</label>
+        <input
+          type="text"
+          id="staffNumber"
+          placeholder="e.g., 01234"
+          maxlength="5"
+          autocomplete="off"
+        />
+        <div class="error-message" id="staffNumberError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="At least 5 characters (letters + numbers)"
+          autocomplete="off"
+        />
+        <div class="error-message" id="passwordError"></div>
+      </div>
+
+      <div class="password-requirements">
+        <div class="requirement" id="req-length">
+          At least 5 characters
+        </div>
+        <div class="requirement" id="req-letters">
+          Contains letters
+        </div>
+        <div class="requirement" id="req-numbers">
+          Contains numbers
+        </div>
+      </div>
+
+      <button type="submit" class="login-button" id="loginButton">
+        Sign In
+      </button>
+    </form>
+
+    <div class="back-link">
+      <a href="landingPage.html">? Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    // Sample staff database
+    const staffDatabase = [
+      { staffNumber: "01234", password: "Pass123", name: "John Smith" },
+      { staffNumber: "02345", password: "Admin456", name: "Jane Doe" },
+      { staffNumber: "03456", password: "Staff789", name: "Samir Khan" },
+      { staffNumber: "04567", password: "User2024", name: "Nina Patel" },
+    ];
+
+    const staffNumberInput = document.getElementById("staffNumber");
+    const passwordInput = document.getElementById("password");
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const staffNumberError = document.getElementById("staffNumberError");
+    const passwordError = document.getElementById("passwordError");
+    const successMessage = document.getElementById("successMessage");
+
+    // Validate staff number format
+    function validateStaffNumber(value) {
+      const regex = /^0\d{4}$/;
+      return regex.test(value);
+    }
+
+    // Validate password requirements
+    function validatePassword(value) {
+      const hasLength = value.length >= 5;
+      const hasLetters = /[a-zA-Z]/.test(value);
+      const hasNumbers = /[0-9]/.test(value);
+      return { hasLength, hasLetters, hasNumbers };
+    }
+
+    // Update password requirements display
+    function updatePasswordRequirements(password) {
+      const { hasLength, hasLetters, hasNumbers } = validatePassword(password);
+
+      document.getElementById("req-length").classList.toggle("met", hasLength);
+      document.getElementById("req-letters").classList.toggle("met", hasLetters);
+      document.getElementById("req-numbers").classList.toggle("met", hasNumbers);
+    }
+
+    // Clear error message
+    function clearError(input, errorElement) {
+      input.classList.remove("error");
+      errorElement.textContent = "";
+      errorElement.classList.remove("show");
+    }
+
+    // Show error message
+    function showError(input, errorElement, message) {
+      input.classList.add("error");
+      errorElement.textContent = message;
+      errorElement.classList.add("show");
+    }
+
+    // Staff number validation
+    staffNumberInput.addEventListener("input", (e) => {
+      const value = e.target.value.replace(/\D/g, "").substring(0, 5);
+      e.target.value = value;
+
+      if (value.length === 5 && !validateStaffNumber(value)) {
+        showError(
+          staffNumberInput,
+          staffNumberError,
+          "Staff number must be 5 digits starting with 0."
+        );
+      } else {
+        clearError(staffNumberInput, staffNumberError);
+      }
+    });
+
+    // Password validation
+    passwordInput.addEventListener("input", (e) => {
+      updatePasswordRequirements(e.target.value);
+    });
+
+    // Form submission
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const staffNumber = staffNumberInput.value.trim();
+      const password = passwordInput.value;
+      let isValid = true;
+
+      // Validate staff number
+      if (!staffNumber) {
+        showError(
+          staffNumberInput,
+          staffNumberError,
+          "Staff number is required."
+        );
+        isValid = false;
+      } else if (!validateStaffNumber(staffNumber)) {
+        showError(
+          staffNumberInput,
+          staffNumberError,
+          "Staff number must be 5 digits starting with 0."
+        );
+        isValid = false;
+      } else {
+        clearError(staffNumberInput, staffNumberError);
+      }
+
+      // Validate password
+      if (!password) {
+        showError(passwordInput, passwordError, "Password is required.");
+        isValid = false;
+      } else {
+        const { hasLength, hasLetters, hasNumbers } = validatePassword(password);
+        if (!hasLength || !hasLetters || !hasNumbers) {
+          showError(
+            passwordInput,
+            passwordError,
+            "Password must be at least 5 characters with letters and numbers."
+          );
+          isValid = false;
+        } else {
+          clearError(passwordInput, passwordError);
+        }
+      }
+
+      if (isValid) {
+        // Check credentials
+        const user = staffDatabase.find(
+          (staff) =>
+            staff.staffNumber === staffNumber && staff.password === password
+        );
+
+        if (user) {
+          // Login successful
+          successMessage.classList.add("show");
+          loginButton.disabled = true;
+          loginButton.textContent = "Signing in...";
+
+          // Store user info in sessionStorage
+          sessionStorage.setItem("loggedInUser", JSON.stringify(user));
+
+          // Redirect to department page after 1.5 seconds
+          setTimeout(() => {
+            window.location.href = "DepartmentPage.html";
+          }, 1500);
+        } else {
+          // Invalid credentials
+          showError(
+            staffNumberInput,
+            staffNumberError,
+            "Invalid staff number or password."
+          );
+          showError(
+            passwordInput,
+            passwordError,
+            "Invalid staff number or password."
+          );
+        }
+      }
+    });
+
+    // Pre-fill demo credentials for testing
+    function fillDemoCredentials() {
+      staffNumberInput.value = "01234";
+      passwordInput.value = "Pass123";
+      updatePasswordRequirements("Pass123");
+    }
+
+    // Optional: Uncomment to auto-fill demo on load
+    // fillDemoCredentials();
+  </script>
+</body>
+</html>
